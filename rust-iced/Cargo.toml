@@ -1,0 +1,19 @@
+[package]
+name = "proxix-iced"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# wgpu (аппаратный рендерер, включён по умолчанию) падает на
+# "Surface::configure: Invalid surface" в этом окружении - переключаем
+# на tiny-skia (программный рендерер), который не требует GPU-surface.
+# x11+wayland - оба бэкенда: у пользователя родная сессия Wayland,
+# тестирование в этой песочнице шло через X11 (см. README.md, раздел
+# про rust-iced/ и WAYLAND_DISPLAY).
+# Task::blocking использует обычные ОС-потоки, не нужен целый tokio.
+iced = { version = "0.14", default-features = false, features = ["tiny-skia", "x11", "wayland", "thread-pool"] }
+# iced::task не реэкспортирует свободную функцию task::blocking() (хотя
+# она есть в iced_runtime) - берём её напрямую оттуда.
+iced_runtime = "0.14"
+proxix-common = { path = "../rust-common" }
+libc = "0.2"

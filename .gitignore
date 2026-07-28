@@ -1,0 +1,5 @@
+# Свои tun2socks/tun2proxy-bin (build_own_tools.sh) - бинарники,
+# воспроизводимые из исходников, не коммитим - см. README.md, раздел
+# "Свои tun2socks/tun2proxy".
+/tun2socks
+/tun2proxy-bin

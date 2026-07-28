@@ -1,0 +1,6 @@
+__pycache__/
+/build
+/dist
+/AppDir
+*.spec
+/Proxix-x86_64.AppImage

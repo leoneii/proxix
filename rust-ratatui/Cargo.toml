@@ -1,0 +1,10 @@
+[package]
+name = "proxix-ratatui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ratatui = "0.30"
+crossterm = "0.29"
+proxix-common = { path = "../rust-common" }
+libc = "0.2"

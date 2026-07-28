@@ -1,0 +1,8 @@
+/out
+/lib
+/proxix.jar
+/runProxix.sh
+/proxix-askpass.sh
+/AppDir
+/Proxix-java-x86_64.AppImage
+/hs_err_pid*.log
