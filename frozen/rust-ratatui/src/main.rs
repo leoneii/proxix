@@ -427,8 +427,15 @@ fn draw_main(frame: &mut Frame, app: &App) {
     frame.render_stateful_widget(list, top[0], &mut app.list_state.clone());
 
     let connect_label = if app.connecting { "Отключить" } else { "Подключить" };
+    // Приглушённые (не яркие) зелёный/красный - те же тона, что и в
+    // rust-iced (connect_button_style), для единообразия между
+    // реализациями.
+    let connect_color = if app.connecting { Color::Rgb(92, 140, 92) } else { Color::Rgb(161, 89, 89) };
     let help = Paragraph::new(vec![
-        Line::from(Span::styled(connect_label, Style::default().fg(Color::Green))),
+        Line::from(Span::styled(
+            connect_label,
+            Style::default().fg(Color::White).bg(connect_color).add_modifier(Modifier::BOLD),
+        )),
         Line::from("c/Enter - подключить/отключить"),
         Line::from("a - добавить"),
         Line::from("e - изменить"),

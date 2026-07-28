@@ -6,7 +6,7 @@
 mod connect;
 
 use iced::widget::{button, checkbox, column, container, radio, row, scrollable, text, text_input, Column};
-use iced::{Element, Length, Task};
+use iced::{Background, Color, Element, Length, Task};
 use proxix_common::{display_name, Proxy, ProxyStore};
 
 use connect::ConnectEvent;
@@ -326,6 +326,31 @@ fn update(state: &mut State, message: Message) -> Task<Message> {
     }
 }
 
+// Приглушённые (не яркие) зелёный/красный - состояние кнопки
+// подключения видно сразу по цвету, не только по тексту.
+fn connect_button_style(connecting: bool, status: button::Status) -> button::Style {
+    let base = if connecting {
+        Color::from_rgb(0.36, 0.55, 0.36)
+    } else {
+        Color::from_rgb(0.63, 0.35, 0.35)
+    };
+    let scale = match status {
+        button::Status::Hovered => 1.1,
+        button::Status::Pressed => 0.85,
+        _ => 1.0,
+    };
+    let background = Color::from_rgb(
+        (base.r * scale).min(1.0),
+        (base.g * scale).min(1.0),
+        (base.b * scale).min(1.0),
+    );
+    button::Style {
+        background: Some(Background::Color(background)),
+        text_color: Color::WHITE,
+        ..button::Style::default()
+    }
+}
+
 fn view(state: &State) -> Element<'_, Message> {
     match state.screen {
         Screen::Main => view_main(state),
@@ -351,8 +376,12 @@ fn view_main(state: &State) -> Element<'_, Message> {
         .padding(4);
 
     let connect_label = if state.connecting { "Отключить" } else { "Подключить" };
+    let connecting = state.connecting;
     let controls = column![
-        button(text(connect_label)).width(Length::Fill).on_press(Message::ConnectToggled),
+        button(text(connect_label))
+            .width(Length::Fill)
+            .style(move |_theme, status| connect_button_style(connecting, status))
+            .on_press(Message::ConnectToggled),
         button("Добавить").width(Length::Fill).on_press(Message::OpenAdd),
         button("Изменить").width(Length::Fill).on_press(Message::OpenEditSelected),
         button("Удалить").width(Length::Fill).on_press(Message::DeletePressed),

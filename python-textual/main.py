@@ -152,6 +152,16 @@ class ProxixApp(App):
         height: 12;
         border: round $primary;
     }
+    /* Приглушённые (не яркие) зелёный/красный - состояние кнопки
+       подключения видно сразу по цвету, не только по тексту. */
+    #connect.-connected {
+        background: #5c8c5c;
+        color: white;
+    }
+    #connect.-disconnected {
+        background: #a15959;
+        color: white;
+    }
     """
     BINDINGS = [("q", "quit", "Выход")]
 
@@ -166,7 +176,7 @@ class ProxixApp(App):
             with Vertical(id="list_panel"):
                 yield ListView(id="proxy_list")
             with Vertical(id="controls"):
-                yield Button("Подключить", id="connect", variant="success")
+                yield Button("Подключить", id="connect", classes="-disconnected")
                 yield Button("Добавить", id="add")
                 yield Button("Редактировать", id="edit")
                 yield Button("Удалить", id="delete")
@@ -240,6 +250,8 @@ class ProxixApp(App):
             return
         proxy = self.store.proxies[index]
         connect_btn.label = "Отключить"
+        connect_btn.remove_class("-disconnected")
+        connect_btn.add_class("-connected")
         self.append_log(f"--- Подключение: {display_name(proxy)} ({IFACE_LABELS[proxy.iface]}) ---")
         await self.runner.start(proxy)
 
@@ -250,7 +262,10 @@ class ProxixApp(App):
         self.append_log(text)
 
     def _on_finished(self, exit_code: int) -> None:
-        self.query_one("#connect", Button).label = "Подключить"
+        connect_btn = self.query_one("#connect", Button)
+        connect_btn.label = "Подключить"
+        connect_btn.remove_class("-connected")
+        connect_btn.add_class("-disconnected")
         self.append_log(f"--- Соединение завершено (код {exit_code}) ---")
 
 

@@ -412,6 +412,29 @@ proxix/proxies.json`, обычно `~/.config/proxix/proxies.json`).
   предпочитают `/usr/lib/jvm/java-21-openjdk`, если она установлена
   (иначе используют то, что найдётся на `PATH` - может не заработать на
   слишком новых JDK).
+- Java + Lanterna (`java-textual/`) - TUI. В отличие от `java-qt/`
+  здесь вообще нет Qt/QtJambi - Lanterna чистая Java без нативных
+  библиотек (единственный jar с Maven Central, без транзитивных
+  зависимостей), поэтому подходит любой установленный JDK (несовместимость
+  с JDK 26 у `java-qt/` - следствие именно нативной части QtJambi, к
+  Lanterna отношения не имеет). Форма строится программно (Lanterna
+  GUI2: `Panel`/`ActionListBox`/`RadioBoxList`/`CheckBox`/`TextBox`), а
+  не грузится из `.ui` - тот же подход, что у `rust-ratatui/`. Кнопка
+  подключения перекрашивается через `component.setTheme(SimpleTheme.makeTheme(...))`
+  (приглушённые зелёный/красный - см. ниже). `ConnectRunner` - обычный
+  `ProcessBuilder` + отдельный поток на чтение stdout (под рукой нет
+  event loop'а вроде QProcess/asyncio), колбэки из этого потока
+  оборачиваются в `gui.getGUIThread().invokeLater(...)`, т.к. Lanterna-
+  компоненты можно трогать только из потока GUI. `proxies.json`
+  читается/пишется через самописный `Json.java` (recursive-descent
+  parser/writer на ~250 строк) - в стандартной библиотеке Java нет
+  JSON, а тянуть стороннюю библиотеку ради одного плоского файла из
+  10 полей избыточно. Собирается без Maven/Gradle - `javac`/`jar`, тот
+  же приём, что и в `java-qt/` (но не нужен именно JDK 21). Headless-
+  тестируется через `com.googlecode.lanterna.terminal.virtual.DefaultVirtualTerminal`
+  (виртуальный терминал без реального PTY, с чтением содержимого экрана
+  посимвольно) - для этого `TuiApp.run()` принимает `Terminal` параметром,
+  а не создаёт его внутри.
 
 ## AppImage-упаковка
 

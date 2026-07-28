@@ -63,6 +63,7 @@ public class MainWindow {
         listView.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection);
         connectBtn.setCheckable(true);
         connectBtn.setText("Подключить");
+        setConnectColor(false);
 
         runner.setOnOutput(this::appendLog);
         runner.setOnFinished(this::onConnectionFinished);
@@ -157,6 +158,7 @@ public class MainWindow {
         }
         Proxy proxy = store.proxies.get(index);
         connectBtn.setText("Отключить");
+        setConnectColor(true);
         appendLog("--- Подключение: " + proxy.displayName() + " (" + proxy.iface.toUpperCase() + ") ---");
         runner.start(proxy);
     }
@@ -164,7 +166,15 @@ public class MainWindow {
     private void onConnectionFinished(int exitCode) {
         connectBtn.setChecked(false);
         connectBtn.setText("Подключить");
+        setConnectColor(false);
         appendLog("--- Соединение завершено (код " + exitCode + ") ---");
+    }
+
+    // Приглушённые (не яркие) зелёный/красный - состояние кнопки видно
+    // сразу по цвету, не только по тексту.
+    private void setConnectColor(boolean connected) {
+        String color = connected ? "#5c8c5c" : "#a15959";
+        connectBtn.setStyleSheet("QToolButton { background-color: " + color + "; color: white; }");
     }
 
     private void appendLog(String text) {

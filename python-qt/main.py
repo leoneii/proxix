@@ -80,6 +80,7 @@ class MainWindow(QDialog, Ui_MainDialog):
 
         self.toolButton_connect.setCheckable(True)
         self.toolButton_connect.setText("Подключить")
+        self._set_connect_color(False)
 
         self.pushButton_addProxy.clicked.connect(self.add_proxy)
         self.toolButton_editProxy.clicked.connect(self.edit_proxy)
@@ -140,13 +141,23 @@ class MainWindow(QDialog, Ui_MainDialog):
             return
         proxy = self.store.proxies[index]
         self.toolButton_connect.setText("Отключить")
+        self._set_connect_color(True)
         self._append_log(f"--- Подключение: {display_name(proxy)} ({IFACE_LABELS[proxy.iface]}) ---")
         self.runner.start(proxy)
 
     def _on_connection_finished(self, exit_code: int) -> None:
         self.toolButton_connect.setChecked(False)
         self.toolButton_connect.setText("Подключить")
+        self._set_connect_color(False)
         self._append_log(f"--- Соединение завершено (код {exit_code}) ---")
+
+    def _set_connect_color(self, connected: bool) -> None:
+        # Приглушённые (не яркие) зелёный/красный - состояние кнопки видно
+        # сразу по цвету, не только по тексту.
+        color = "#5c8c5c" if connected else "#a15959"
+        self.toolButton_connect.setStyleSheet(
+            f"QToolButton {{ background-color: {color}; color: white; }}"
+        )
 
     def _append_log(self, text: str) -> None:
         self.textEdi_output.append(text)

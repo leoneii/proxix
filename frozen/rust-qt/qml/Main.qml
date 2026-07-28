@@ -90,6 +90,19 @@ ApplicationWindow {
                     text: backend.connecting ? qsTr("Отключить") : qsTr("Подключить")
                     highlighted: true
                     onClicked: backend.toggleConnect()
+                    // Приглушённые (не яркие) зелёный/красный - состояние
+                    // подключения видно сразу по цвету, не только по
+                    // тексту.
+                    background: Rectangle {
+                        radius: 4
+                        color: backend.connecting ? "#5c8c5c" : "#a15959"
+                    }
+                    contentItem: Label {
+                        text: parent.text
+                        color: "white"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
                 }
                 Button {
                     Layout.fillWidth: true
