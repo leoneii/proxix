@@ -435,7 +435,50 @@ proxix/proxies.json`, обычно `~/.config/proxix/proxies.json`).
   тестируется через `com.googlecode.lanterna.terminal.virtual.DefaultVirtualTerminal`
   (виртуальный терминал без реального PTY, с чтением содержимого экрана
   посимвольно) - для этого `TuiApp.run()` принимает `Terminal` параметром,
-  а не создаёт его внутри.
+  а не создаёт его внутри. Помимо `build_appimage.sh`-подобных реализаций,
+  у `java-textual/` и `kotlin-textual/` есть `build_dist.sh` - собирает
+  jlink-минимальный JRE + `proxix.jar` + `lib/` + `runProxix.sh`/
+  `tun2socks`/`tun2proxy-bin`/`proxix-askpass.sh` в переносимый zip БЕЗ
+  AppImage-обёртки (не нужна - TUI не тянет графический рантайм вроде
+  Qt6, простой каталог с изолированным JRE рядом с jar'ом уже полностью
+  переносим и не требует установленной Java на целевой машине).
+- Kotlin + Lanterna (`kotlin-textual/`) - TUI, портирован 1-в-1 с
+  `java-textual/` (та же Lanterna, тот же контракт, тот же
+  `runProxix.sh`) для сравнения языков на одном и том же API. Разница
+  только в языке: `data class Proxy` вместо ручного POJO (`equals`/
+  `hashCode`/`toString`/`copy()` бесплатно), `when`-выражения вместо
+  цепочек `if/else` в `Json.kt`, лямбды как обработчики кнопок
+  (`Button("Добавить") { addProxy() }`) вместо `Runnable`/method-ref.
+  Kotlin и Java делят один и тот же JVM-байткод и рантайм - `ix_Projects/
+  kotlin-qt`+`java-qt`, эта пара TUI-реализаций и `kotlin-qt/`+`java-qt/`
+  здесь в равной степени подтверждают 100% интероп между языками
+  (Lanterna - обычная Java-библиотека, никаких Kotlin-обёрток над ней не
+  потребовалось).
+  **Важно**: скомпилированный `.kt`-байткод зависит от `kotlin-stdlib.jar`
+  в рантайме (`NoClassDefFoundError: kotlin/jvm/internal/Intrinsics` без
+  него) - `fetch-libs.sh` копирует его из системной установки `kotlinc`
+  (`/usr/share/kotlin/lib/kotlin-stdlib.jar` или рядом с `kotlinc` на
+  `PATH`), тот же приём, что и в `ix_Projects/kotlin-qt/fetch-libs.sh`.
+  Собирается без Maven/Gradle - `kotlinc` вместо `javac`, в остальном
+  тот же приём, что и в `java-textual/` (манифест с `Class-Path` на
+  `lib/*.jar`, `Main-Class: TuiAppKt` - файл без `package`, поэтому
+  top-level `fun main()` компилируется в класс `<ИмяФайла>Kt`).
+- Kotlin + QtJambi (`kotlin-qt/`) - GUI, портирован 1-в-1 с `java-qt/`
+  (та же форма через `QUiLoader`/`findChild`, тот же `QProcess` для
+  `ConnectRunner`, тот же контракт `runProxix.sh`) - GUI-аналог пары
+  `java-textual`/`kotlin-textual` выше, тот же принцип "один и тот же
+  API, два языка для сравнения". `lib/` переиспользует те же
+  qtjambi-jar'ы, что и `java-qt/` (версия должна совпадать с системным
+  Qt6 - см. `fetch-libs.sh`), плюс `kotlin-stdlib.jar` (см. пояснение
+  выше про `kotlin-textual/`). Ключевое отличие в подключении сигналов:
+  `button.clicked.connect(this::method)` (method-ссылка) Kotlin сам
+  SAM-конвертирует в `QMetaObject.Slot0`, а вот "голую" лямбду -
+  нет (нужно оборачивать явно: `QMetaObject.Slot0 { ... }`) - тот же
+  нюанс, что и в `ix_Projects/kotlin-qt/Main.kt`. Как и у `java-qt/`,
+  нужен именно JDK 21 для ЗАПУСКА (не для компиляции - `kotlinc` сам по
+  себе прекрасно работает на системном JDK 26, несовместимость только у
+  нативной части QtJambi при загрузке в JVM) - `build.sh`/`run.sh` явно
+  предпочитают `/usr/lib/jvm/java-21-openjdk`.
 
 ## AppImage-упаковка
 
