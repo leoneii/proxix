@@ -4,3 +4,5 @@ __pycache__/
 /AppDir
 *.spec
 /Proxix-TUI-x86_64.AppImage
+/dist-package
+/Proxix-TUI-linux64.zip
